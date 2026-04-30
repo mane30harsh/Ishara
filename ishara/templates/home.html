@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h1 class="mb-4">Welcome to Ishara</h1>
+        <p class="lead">Convert children's stories into sign language visual sequences</p>
+
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="/generate">
+                    <div class="mb-3">
+                        <label for="story_text" class="form-label">Enter or paste a story:</label>
+                        <textarea class="form-control" id="story_text" name="story_text" rows="10"
+                            required>{% if preloaded_story %}{{ preloaded_story.text }}{% endif %}</textarea>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="tts_enabled" name="tts_enabled">
+                        <label class="form-check-label" for="tts_enabled">
+                            Enable Text-to-Speech (audio narration)
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">Generate Signs</button>
+                    <a href="/stories" class="btn btn-outline-secondary btn-lg">Browse Sample Stories</a>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h5>How it works:</h5>
+            <ol>
+                <li>Enter a story or select from our sample collection</li>
+                <li>Our phrase-first NLP engine maps text to sign language</li>
+                <li>View the visual sign sequence with playback controls</li>
+                <li>Practice vocabulary with interactive quizzes</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}

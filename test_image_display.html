@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Image Display Test</title>
+    <style>
+        .container {
+            border: 2px solid #dee2e6;
+            padding: 20px;
+            margin: 20px;
+            background-color: #f8f9fa;
+        }
+
+        img {
+            max-width: 400px;
+            max-height: 400px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Image Display Test</h1>
+
+    <div class="container">
+        <h2>Test 1: Direct image path</h2>
+        <img src="/static/signs/cat.png" alt="Cat sign">
+    </div>
+
+    <div class="container">
+        <h2>Test 2: JavaScript set image</h2>
+        <img id="test-img" alt="Test sign" style="display:none;">
+        <button onclick="showImage()">Show Image</button>
+    </div>
+
+    <div class="container">
+        <h2>Test 3: Image with inline display block</h2>
+        <img src="/static/signs/dog.png" alt="Dog sign" style="display:block;">
+    </div>
+
+    <script>
+        function showImage() {
+            const img = document.getElementById('test-img');
+            img.src = '/static/signs/hello.png';
+            img.style.display = 'block';
+            console.log('Image src set to:', img.src);
+            console.log('Image display:', img.style.display);
+        }
+
+        // Log when images load
+        document.querySelectorAll('img').forEach(img => {
+            img.addEventListener('load', function () {
+                console.log('Image loaded:', this.src, 'Size:', this.naturalWidth, 'x', this.naturalHeight);
+            });
+            img.addEventListener('error', function () {
+                console.error('Image failed:', this.src);
+            });
+        });
+    </script>
+</body>
+
+</html>

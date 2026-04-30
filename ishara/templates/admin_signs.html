@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Signs - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <h2 class="mb-4">Manage Signs</h2>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Add New Sign</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="add">
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sign ID</label>
+                            <input type="text" class="form-control" name="sign_id" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Type</label>
+                            <select class="form-select" name="sign_type" required>
+                                <option value="word">Word</option>
+                                <option value="phrase">Phrase</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Text</label>
+                        <input type="text" class="form-control" name="text" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Gloss (optional)</label>
+                        <input type="text" class="form-control" name="gloss">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Synonyms (comma-separated)</label>
+                        <input type="text" class="form-control" name="synonyms">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Asset Type</label>
+                            <select class="form-select" name="asset_type" required>
+                                <option value="png">PNG</option>
+                                <option value="gif">GIF</option>
+                                <option value="mp4">MP4</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Difficulty (optional)</label>
+                            <input type="text" class="form-control" name="difficulty">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Asset File</label>
+                        <input type="file" class="form-control" name="asset_file" accept=".png,.gif,.mp4,.jpg,.jpeg"
+                            required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Add Sign</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Existing Signs ({{ signs|length }})</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Text</th>
+                            <th>Synonyms</th>
+                            <th>Asset</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sign in signs %}
+                        <tr>
+                            <td>{{ sign.id }}</td>
+                            <td><span class="badge bg-info">{{ sign.type }}</span></td>
+                            <td>{{ sign.text }}</td>
+                            <td><small>{{ sign.synonyms|join(', ') }}</small></td>
+                            <td>
+                                {% if sign.asset_type == 'mp4' %}
+                                <video src="{{ sign.asset_path }}" style="width: 50px; height: 50px;"></video>
+                                {% else %}
+                                <img src="{{ sign.asset_path }}" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" style="display:inline;">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="sign_id" value="{{ sign.id }}">
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Delete this sign?')">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="/admin" class="btn btn-outline-secondary">Back to Admin</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

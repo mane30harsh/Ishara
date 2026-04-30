@@ -1,0 +1,79 @@
+{
+    "phrases": [
+        {
+            "phrase": "once upon a time",
+            "priority": 10,
+            "notes": "Common story opening"
+        },
+        {
+            "phrase": "good morning",
+            "priority": 5,
+            "notes": "Greeting phrase"
+        },
+        {
+            "phrase": "thank you",
+            "priority": 5,
+            "notes": "Polite expression"
+        },
+        {
+            "phrase": "the end",
+            "priority": 10,
+            "notes": "Story closing"
+        },
+        {
+            "phrase": "very happy",
+            "priority": 3,
+            "notes": "Intensified emotion"
+        },
+        {
+            "phrase": "best friend",
+            "priority": 4,
+            "notes": "Close relationship"
+        },
+        {
+            "phrase": "went home",
+            "priority": 3,
+            "notes": "Common action"
+        },
+        {
+            "phrase": "lived happily",
+            "priority": 4,
+            "notes": "Story ending phrase"
+        },
+        {
+            "phrase": "in the forest",
+            "priority": 3,
+            "notes": "Location phrase"
+        },
+        {
+            "phrase": "one day",
+            "priority": 5,
+            "notes": "Time marker"
+        },
+        {
+            "phrase": "long ago",
+            "priority": 5,
+            "notes": "Time marker"
+        },
+        {
+            "phrase": "far away",
+            "priority": 4,
+            "notes": "Distance marker"
+        },
+        {
+            "phrase": "every day",
+            "priority": 4,
+            "notes": "Frequency marker"
+        },
+        {
+            "phrase": "at last",
+            "priority": 4,
+            "notes": "Conclusion marker"
+        },
+        {
+            "phrase": "all day",
+            "priority": 3,
+            "notes": "Duration marker"
+        }
+    ]
+}

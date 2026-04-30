@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Story Reader - Ishara{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <h2 class="mb-4">Story Reader</h2>
+
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Original Story</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ mapping.original_text }}</p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5 class="mb-0">Sign Sequence Playback</h5>
+            </div>
+            <div class="card-body">
+                <div id="playback-area" class="text-center mb-3">
+                    <div id="current-sentence" class="mb-3">
+                        <h6>Sentence <span id="sentence-num">1</span> of {{ mapping.sentences|length }}</h6>
+                        <p id="sentence-text" class="lead"></p>
+                        <audio id="sentence-audio" controls style="display:none;"></audio>
+                    </div>
+
+                    <div id="sign-display" class="mb-3">
+                        <div id="sign-asset-container"
+                            style="min-height: 300px; background-color: #ffffff; border: 2px solid #dee2e6; border-radius: 8px; padding: 20px; text-align: center;">
+                            <img id="sign-image" src="" alt="Sign"
+                                style="max-width: 100%; width: auto; height: auto; display:none;">
+                            <video id="sign-video" controls
+                                style="max-width: 100%; max-height: 400px; display:none;"></video>
+                        </div>
+                        <p id="sign-text" class="mt-2 h5"></p>
+                        <p id="sign-gloss" class="text-muted"></p>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="show-subtitles" checked>
+                        <label class="form-check-label" for="show-subtitles">Show subtitles</label>
+                    </div>
+                </div>
+
+                <div class="controls text-center">
+                    <button id="prev-btn" class="btn btn-secondary">Previous</button>
+                    <button id="play-btn" class="btn btn-success">Play</button>
+                    <button id="pause-btn" class="btn btn-warning" style="display:none;">Pause</button>
+                    <button id="next-btn" class="btn btn-secondary">Next</button>
+                </div>
+
+                <div class="mt-3">
+                    <label for="speed-control" class="form-label">Playback Speed: <span
+                            id="speed-value">1.0</span>x</label>
+                    <input type="range" class="form-range" id="speed-control" min="0.5" max="2" step="0.1" value="1.0">
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center">
+            <a href="/vocab/{{ session_id }}" class="btn btn-primary btn-lg">View Vocabulary & Start Quiz</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const mapping = {{ mapping | tojson }};
+    let currentSentenceIdx = 0;
+    let currentSignIdx = 0;
+    let isPlaying = false;
+    let playbackSpeed = 1.0;
+    let autoplayTimer = null;
+
+    console.log('Mapping data:', mapping);
+
+    function displaySign() {
+        console.log('displaySign called - Sentence:', currentSentenceIdx, 'Sign:', currentSignIdx);
+
+        const sentence = mapping.sentences[currentSentenceIdx];
+        const units = sentence.units;
+
+        console.log('Current sentence:', sentence);
+        console.log('Units:', units);
+
+        document.getElementById('sentence-num').textContent = currentSentenceIdx + 1;
+        document.getElementById('sentence-text').textContent = sentence.text;
+
+        // Handle audio
+        if (sentence.audio_path) {
+            const audio = document.getElementById('sentence-audio');
+            audio.src = sentence.audio_path;
+            audio.style.display = 'block';
+        }
+
+        if (currentSignIdx >= units.length) {
+            currentSignIdx = 0;
+            if (isPlaying && currentSentenceIdx < mapping.sentences.length - 1) {
+                currentSentenceIdx++;
+                displaySign();
+                return;
+            } else {
+                stopPlayback();
+                return;
+            }
+        }
+
+        const unit = units[currentSignIdx];
+        console.log('Current unit:', unit);
+
+        // Display asset
+        const imgEl = document.getElementById('sign-image');
+        const videoEl = document.getElementById('sign-video');
+
+        console.log('Image element:', imgEl);
+        console.log('Video element:', videoEl);
+
+        imgEl.style.display = 'none';
+        videoEl.style.display = 'none';
+
+        if (unit.asset_type === 'mp4') {
+            console.log('Setting video source:', unit.asset_path);
+            videoEl.src = unit.asset_path;
+            videoEl.style.display = 'block';
+            videoEl.playbackRate = playbackSpeed;
+        } else if (unit.asset_type === 'gif' || unit.asset_type === 'png') {
+            console.log('Setting image source:', unit.asset_path);
+            imgEl.src = unit.asset_path;
+            imgEl.style.display = 'block';
+            imgEl.alt = unit.surface_text;
+            console.log('Image display style:', imgEl.style.display);
+            console.log('Image src:', imgEl.src);
+            console.log('Image complete:', imgEl.complete);
+        }
+
+        // Display text
+        const showSubtitles = document.getElementById('show-subtitles').checked;
+        document.getElementById('sign-text').textContent = showSubtitles ? unit.surface_text : '';
+        document.getElementById('sign-gloss').textContent = unit.gloss || '';
+    }
+
+    function nextSign() {
+        currentSignIdx++;
+        displaySign();
+    }
+
+    function prevSign() {
+        if (currentSignIdx > 0) {
+            currentSignIdx--;
+        } else if (currentSentenceIdx > 0) {
+            currentSentenceIdx--;
+            currentSignIdx = mapping.sentences[currentSentenceIdx].units.length - 1;
+        }
+        displaySign();
+    }
+
+    function startPlayback() {
+        isPlaying = true;
+        document.getElementById('play-btn').style.display = 'none';
+        document.getElementById('pause-btn').style.display = 'inline-block';
+
+        const interval = 2000 / playbackSpeed;
+        autoplayTimer = setInterval(nextSign, interval);
+    }
+
+    function stopPlayback() {
+        isPlaying = false;
+        document.getElementById('play-btn').style.display = 'inline-block';
+        document.getElementById('pause-btn').style.display = 'none';
+
+        if (autoplayTimer) {
+            clearInterval(autoplayTimer);
+            autoplayTimer = null;
+        }
+    }
+
+    document.getElementById('next-btn').addEventListener('click', nextSign);
+    document.getElementById('prev-btn').addEventListener('click', prevSign);
+    document.getElementById('play-btn').addEventListener('click', startPlayback);
+    document.getElementById('pause-btn').addEventListener('click', stopPlayback);
+
+    document.getElementById('speed-control').addEventListener('input', (e) => {
+        playbackSpeed = parseFloat(e.target.value);
+        document.getElementById('speed-value').textContent = playbackSpeed.toFixed(1);
+
+        if (isPlaying) {
+            stopPlayback();
+            startPlayback();
+        }
+    });
+
+    document.getElementById('show-subtitles').addEventListener('change', displaySign);
+
+    // Add image load event handlers for debugging
+    document.getElementById('sign-image').addEventListener('load', function () {
+        console.log('Image loaded successfully:', this.src);
+        console.log('Image dimensions:', this.naturalWidth, 'x', this.naturalHeight);
+    });
+
+    document.getElementById('sign-image').addEventListener('error', function () {
+        console.error('Image failed to load:', this.src);
+    });
+
+    // Initialize
+    displaySign();
+</script>
+{% endblock %}

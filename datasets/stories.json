@@ -1,0 +1,22 @@
+{
+    "stories": [
+        {
+            "story_id": "cat_and_dog",
+            "title": "The Cat and the Dog",
+            "level": "Beginner",
+            "text": "Once upon a time, a cat and a dog were best friends. They loved to play in the forest every day. The cat was very happy. The dog was happy too. One day, they found a beautiful tree. A bird was singing in the tree. Thank you, said the cat to the bird. The friends went home. The end."
+        },
+        {
+            "story_id": "happy_child",
+            "title": "The Happy Child",
+            "level": "Beginner",
+            "text": "A child lived in a small village. The child loved to play with friends. Every day, the child was happy. One day, the child found a beautiful bird in the forest. The bird was singing. The child was very happy. Thank you, bird, said the child. The child went home and lived happily. The end."
+        },
+        {
+            "story_id": "forest_friends",
+            "title": "Friends in the Forest",
+            "level": "Intermediate",
+            "text": "Long ago, in a beautiful forest, many animals lived happily. A cat, a dog, and a bird were best friends. Every day, they would play together. One day, a child came to the forest. The child was looking for help. The friends helped the child find the way home. Thank you, said the child. The friends were very happy. They lived happily in the forest. The end."
+        }
+    ]
+}

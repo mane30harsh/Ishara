@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <h2 class="mb-4">Admin Panel</h2>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Manage Signs</h5>
+                        <p class="card-text">Add, edit, or delete sign vocabulary</p>
+                        <a href="/admin/signs" class="btn btn-primary">Manage Signs</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Manage Phrases</h5>
+                        <p class="card-text">Configure phrase matching rules</p>
+                        <a href="/admin/phrases" class="btn btn-primary">Manage Phrases</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Manage Stories</h5>
+                        <p class="card-text">Add or edit sample stories</p>
+                        <a href="/admin/stories" class="btn btn-primary">Manage Stories</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Sample Stories - Ishara{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h2 class="mb-4">Sample Stories</h2>
+        <p class="lead">Choose a story to convert to sign language</p>
+
+        <div class="row">
+            {% for story in stories %}
+            <div class="col-md-6 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ story.title }}</h5>
+                        {% if story.level %}
+                        <span class="badge bg-info">{{ story.level }}</span>
+                        {% endif %}
+                        <p class="card-text mt-2">{{ story.text[:150] }}...</p>
+                        <a href="/story/{{ story.story_id }}" class="btn btn-primary">Load Story</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="mt-4">
+            <a href="/" class="btn btn-outline-secondary">Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

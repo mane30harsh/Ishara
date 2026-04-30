@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Vocabulary - Ishara{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <h2 class="mb-4">Story Vocabulary</h2>
+        <p class="lead">{{ vocab|length }} unique signs in this story</p>
+
+        <div class="row mb-4">
+            {% for unit in vocab %}
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        {% if unit.asset_type == 'mp4' %}
+                        <video src="{{ unit.asset_path }}" style="max-width: 100%; height: 150px;" controls></video>
+                        {% else %}
+                        <img src="{{ unit.asset_path }}" alt="{{ unit.surface_text }}"
+                            style="max-width: 100%; height: 150px; object-fit: contain;">
+                        {% endif %}
+                        <h6 class="mt-2">{{ unit.surface_text }}</h6>
+                        {% if unit.gloss %}
+                        <small class="text-muted">{{ unit.gloss }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center">
+            <a href="/quiz/{{ session_id }}" class="btn btn-success btn-lg">Start Quiz</a>
+            <a href="/reader/{{ session_id }}" class="btn btn-outline-secondary">Back to Reader</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

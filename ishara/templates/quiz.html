@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz - Ishara{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <h2 class="mb-4">Vocabulary Quiz</h2>
+
+        <div class="card mb-3">
+            <div class="card-body text-center">
+                <h5>Score: <span id="score">{{ score }}</span> / <span id="total">{{ total }}</span></h5>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div id="question-area">
+                    <h5 class="text-center mb-3">What does this sign mean?</h5>
+
+                    <div class="text-center mb-4">
+                        {% if question.asset_type == 'mp4' %}
+                        <video src="{{ question.asset_path }}" style="max-width: 100%; max-height: 300px;" controls
+                            autoplay loop></video>
+                        {% else %}
+                        <img src="{{ question.asset_path }}" alt="Sign" style="max-width: 100%; max-height: 300px;">
+                        {% endif %}
+                    </div>
+
+                    <form id="quiz-form">
+                        <input type="hidden" name="correct_key" value="{{ question.correct_key }}">
+
+                        <div class="d-grid gap-2">
+                            {% for option in question.options %}
+                            <button type="button" class="btn btn-outline-primary btn-lg option-btn"
+                                data-answer="{{ option.key }}">
+                                {{ option.text }}
+                            </button>
+                            {% endfor %}
+                        </div>
+                    </form>
+                </div>
+
+                <div id="result-area" style="display:none;">
+                    <div id="result-message" class="alert text-center"></div>
+                    <div class="text-center">
+                        <button id="next-question-btn" class="btn btn-primary">Next Question</button>
+                        <a href="/vocab/{{ session_id }}" class="btn btn-outline-secondary">Back to Vocabulary</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const sessionId = "{{ session_id }}";
+
+    document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const answer = this.dataset.answer;
+            const correctKey = document.querySelector('input[name="correct_key"]').value;
+
+            // Disable all buttons
+            document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+            // Submit answer
+            fetch(`/quiz/${sessionId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `answer=${answer}&correct_key=${correctKey}`
+            })
+                .then(r => r.json())
+                .then(data => {
+                    // Update score
+                    document.getElementById('score').textContent = data.score;
+                    document.getElementById('total').textContent = data.total;
+
+                    // Show result
+                    const resultMsg = document.getElementById('result-message');
+                    if (data.correct) {
+                        resultMsg.className = 'alert alert-success text-center';
+                        resultMsg.textContent = '✓ Correct!';
+                    } else {
+                        resultMsg.className = 'alert alert-danger text-center';
+                        resultMsg.textContent = `✗ Wrong. The correct answer was: ${data.correct_key}`;
+                    }
+
+                    document.getElementById('question-area').style.display = 'none';
+                    document.getElementById('result-area').style.display = 'block';
+                });
+        });
+    });
+
+    document.getElementById('next-question-btn').addEventListener('click', () => {
+        location.reload();
+    });
+</script>
+{% endblock %}
